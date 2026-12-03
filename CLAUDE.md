@@ -20,7 +20,7 @@ $env:FRANCETRAVAIL_CLIENT_ID = "..."
 $env:FRANCETRAVAIL_CLIENT_SECRET = "..."
 .\mvnw spring-boot:run
 
-# Run all tests
+# Run all tests (Docker must be running: integration tests start a PostgreSQL Testcontainer)
 .\mvnw test
 
 # Run a single test class / method
@@ -72,6 +72,7 @@ fr.sirene.jobtracker
 - `@Nested` is used to group tests by method/endpoint **only** where a test class covers more than one method under test (e.g. `OffreControllerTest` grouped by endpoint, `JpaOffreStorageRepositoryTest` grouped by repository method) — not applied to single-method test classes.
 - REST layer: `@WebMvcTest(controllers = OffreController.class, excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = CorsConfig.class))`. `CorsConfig` must be excluded — it implements `WebMvcConfigurer` so `@WebMvcTest` auto-picks it up, but its `CorsProperties` (`@ConfigurationProperties`) bean isn't registered in that slice, which breaks context loading.
 - HTTP client adapters (`FranceTravailAuthClient`, `FranceTravailApiClient`) are tested against `MockRestServiceServer.bindTo(RestClient.Builder)`, not by mocking `RestClient` directly.
+- **Integration tests (Testcontainers)**: the only place `@SpringBootTest` is used (e.g. `CreerOffreManuelleIntegrationTest`). `@SpringBootTest` + `@AutoConfigureMockMvc` + `@Testcontainers` with `@Container @ServiceConnection static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:15")` (same version as `docker-compose.yml`; class is `org.testcontainers.postgresql.PostgreSQLContainer` in Testcontainers 2.x). **Only the database is real: every external call is mocked** with `@MockitoBean` on the ports (`ExtractionOffreIAPort`/`GenerationLettreMotivationPort` for Mistral, `OffreEmploiApiPort`, `GeocodageAdressePort`, `RechercheCommunePort`, `RecuperationPageOffrePort`), and the scheduler is disabled with `jobtracker.sync.cron=-`. Tables are truncated in `@BeforeEach`. Name these classes `*Test` (no failsafe configured) so `.\mvnw test` and CI run them.
 - **Spring Boot 4 / Jackson 3 gotcha**: `ObjectMapper` is `tools.jackson.databind.ObjectMapper`, not `com.fasterxml.jackson.databind.ObjectMapper`. `@WebMvcTest` also moved to `org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest`. Prefer `@MockitoBean` over the deprecated `@MockBean`.
 
 ## Database

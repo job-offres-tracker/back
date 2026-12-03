@@ -37,7 +37,7 @@ Au-delà de l'arborescence documentée dans CLAUDE.md :
 
 ## Tests
 
-Voir CLAUDE.md §Testing conventions (stack, nommage, `@Nested`, `@WebMvcTest`, test des clients HTTP, pas de `@SpringBootTest`).
+Voir CLAUDE.md §Testing conventions (stack, nommage, `@Nested`, `@WebMvcTest`, test des clients HTTP, tests d'intégration Testcontainers — seul endroit où `@SpringBootTest` est autorisé, avec tous les appels externes moqués).
 
 - **Précision sur `@Nested` dans une classe à une seule méthode** : la règle de CLAUDE.md (`@Nested` seulement si la classe couvre plusieurs méthodes) vise à éviter un `@Nested` décoratif. Elle n'interdit pas de grouper par variante quand la méthode testée bifurque réellement selon un type (ex. `sealed interface`, discriminant d'enum) — voir `ModifierStatutCandidatureUseCaseTest` (`CandidatureDeTypeOffre`/`CandidatureDeTypeSpontanee`/`CandidatureDeTypePriseDeContact`). Dans ce cas le `@Nested` reste légitime.
 
