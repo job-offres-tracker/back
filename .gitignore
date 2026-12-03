@@ -3,3 +3,4 @@ target/
 compose.ps1
 .vscode/
 data/*
+.claude/settings.local.json
